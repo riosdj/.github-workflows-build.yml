@@ -16,7 +16,7 @@ jobs:
         run: |
           curl -L https://ffmpeg.org -o ffmpeg.tar.xz
           tar -xf ffmpeg.tar.xz
-          mv ffmpeg-7.1 ffmpeg
+          mv ffmpeg-7.1.1 ffmpeg
 
       - name: Configure and Compile Minimal FFmpeg
         working-directory: ffmpeg
@@ -33,6 +33,7 @@ jobs:
             --disable-debug \
             --disable-ffplay \
             --disable-ffprobe \
+            --disable-autodetect \
             --enable-network \
             --enable-schannel \
             --enable-protocol=file,pipe,http,https,tls,tcp,hls,crypto \
@@ -42,6 +43,7 @@ jobs:
             --enable-muxer=wav,s16le,f32le,null \
             --enable-parser=mpegaudio,aac \
             --enable-filter=aresample,volume,anull \
+            --extra-cflags="-Wno-error -Wno-incompatible-pointer-types" \
             --extra-ldflags="-static"
           make -j$(nproc)
           x86_64-w64-mingw32-strip ffmpeg.exe
