@@ -12,9 +12,9 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y mingw-w64 git make yasm nasm pkg-config
 
-      - name: Clone FFmpeg
+      - name: Clone FFmpeg from GitHub mirror
         run: |
-          git clone --depth 1 --branch n7.1 https://ffmpeg.org ffmpeg
+          git clone --depth 1 --branch release/7.1 https://github.com ffmpeg
 
       - name: Configure and Compile Minimal FFmpeg
         working-directory: ffmpeg
@@ -31,7 +31,6 @@ jobs:
             --disable-debug \
             --disable-ffplay \
             --disable-ffprobe \
-            --disable-network \
             --enable-network \
             --enable-schannel \
             --enable-protocol=file,pipe,http,https,tls,tcp,hls,crypto \
