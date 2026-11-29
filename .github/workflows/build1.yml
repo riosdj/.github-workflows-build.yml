@@ -14,7 +14,7 @@ jobs:
 
       - name: Clone FFmpeg from GitHub mirror
         run: |
-          git clone --depth 1 --branch release/7.1 https://github.com ffmpeg
+          git clone --depth 1 https://github.com ffmpeg
 
       - name: Configure and Compile Minimal FFmpeg
         working-directory: ffmpeg
