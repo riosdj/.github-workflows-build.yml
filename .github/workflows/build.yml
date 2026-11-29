@@ -1,0 +1,52 @@
+name: Build Minimal FFmpeg for Radio
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Install MinGW cross-compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y mingw-w64 git make yasm nasm pkg-config
+
+      - name: Clone FFmpeg
+        run: |
+          git clone --depth 1 --branch n7.1 https://ffmpeg.org ffmpeg
+
+      - name: Configure and Compile Minimal FFmpeg
+        working-directory: ffmpeg
+        run: |
+          ./configure \
+            --arch=x86_64 \
+            --target-os=mingw32 \
+            --cross-prefix=x86_64-w64-mingw32- \
+            --pkg-config=pkg-config \
+            --enable-static \
+            --disable-shared \
+            --disable-everything \
+            --disable-doc \
+            --disable-debug \
+            --disable-ffplay \
+            --disable-ffprobe \
+            --disable-network \
+            --enable-network \
+            --enable-schannel \
+            --enable-protocol=file,pipe,http,https,tls,tcp,hls,crypto \
+            --enable-demuxer=mp3,aac,ogg,wav,hls,mpegts \
+            --enable-decoder=mp3,mp3float,aac,vorbis,opus,pcm_s16le,pcm_f32le \
+            --enable-encoder=pcm_s16le,pcm_f32le \
+            --enable-muxer=wav,s16le,f32le,null \
+            --enable-parser=mpegaudio,aac \
+            --enable-filter=aresample,volume,anull \
+            --extra-ldflags="-static"
+          make -j$(nproc)
+          x86_64-w64-mingw32-strip ffmpeg.exe
+
+      - name: Upload ffmpeg.exe
+        uses: actions/upload-artifact@v4
+        with:
+          name: ffmpeg-minimal-radio
+          path: ffmpeg/ffmpeg.exe
