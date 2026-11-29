@@ -14,7 +14,9 @@ jobs:
 
       - name: Download FFmpeg source archive
         run: |
-          curl -L https://ffmpeg.org -o ffmpeg.tar.xz
+          curl -L \
+            "https://ffmpeg.org" \
+            -o ffmpeg.tar.xz
           tar -xf ffmpeg.tar.xz
           mv ffmpeg-7.1.1 ffmpeg
 
